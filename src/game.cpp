@@ -105,7 +105,9 @@ void Game::step() {
   // Antes se usaba el largo de la serpiente, que ya empieza en 3.
   score_ = foodEaten_ * config_.pointsPerFood;
 
-  if (foodEaten_ >= 50) {
+  // Se gana al llegar a la meta de la configuracion (foodToWin).
+  // Antes estaba fijo en 50 y la partida no terminaba cuando debia.
+  if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
   }
