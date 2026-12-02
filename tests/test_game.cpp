@@ -124,5 +124,5 @@ TEST_CASE(reverse_direction_is_ignored) {
 
   CHECK(game.state() == arcade::GameState::Running);
   CHECK(game.direction() == arcade::Direction::Right);
-  CHECK(game.head() == arcade::Point{initialHead.x + 1, initialHead.y});
+  CHECK((game.head() == arcade::Point{initialHead.x + 1, initialHead.y}));
 }
