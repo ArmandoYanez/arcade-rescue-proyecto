@@ -9,32 +9,85 @@ on:
     #tags:
       #- "v*"
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  Review-Dockerfiles:
+    name: Reviewing Dockerfiles with Lint
+    strategy:
+      matrix:
+        include:
+          - dockerfile: Dockerfile
+          - dockerfile: Dockerfile.windows
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Import Checkout
+        uses: actions/checkout@v4
+
+      - name: Call Lint
+        uses: hadolint/hadolint-action@v3.4.0
+        with:
+          dockerfile: ${{ matrix.dockerfile }}
+
+  Build-Artifacts:
+    name: Build Artifacts for Windows and Linux
+    needs: Review-Dockerfiles
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
-            binary_name: arcade-rescue
+            dockerfile: Dockerfile
+            container_binary: /app/arcade-rescue
+            local_binary: dist/arcade-rescue
+
           - os: windows-latest
-            binary_name: arcade-rescue.exe
+            dockerfile: Dockerfile.windows
+            container_binary: C:\app\arcade-rescue.exe
+            local_binary: dist/arcade-rescue.exe
 
     runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Download code
+      - name: Download Repository
         uses: actions/checkout@v4
 
-      - name: Set up Environment
-        uses: actions/setup-go@v5
-        with:
-          go-version: '1.22'
+      - name: Start Docker Engine (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: powershell
+        run: |
+          Start-Service docker
+          docker version
 
-      - name: Compile Binary
-        run: go build -o dist/${{ matrix.binary_name }} .
+      - name: Set up Docker Buildx
+        if: matrix.os == 'ubuntu-latest'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Image
+        run: docker build -f ${{ matrix.dockerfile }} -t arcade-rescue:latest .
+
+      - name: Extract Binary (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          mkdir -p dist
+          docker create --name temp-extract arcade-rescue:latest
+          docker cp temp-extract:${{ matrix.container_binary }} ${{ matrix.local_binary }}
+          docker rm temp-extract
+
+      - name: Extract Binary (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          docker create --name temp-extract arcade-rescue:latest
+          docker cp temp-extract:${{ matrix.container_binary }} ${{ matrix.local_binary }}
+          docker rm temp-extract
 
       - name: Upload Binary to Artifact
         uses: actions/upload-artifact@v4
         with:
           name: arcade-rescue-${{ matrix.os }}
-          path: dist/${{ matrix.binary_name }}
+          path: ${{ matrix.local_binary }}
+          if-no-files-found: error
