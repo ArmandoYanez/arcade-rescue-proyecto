@@ -40,12 +40,12 @@ jobs:
         include:
           - os: ubuntu-latest
             dockerfile: Dockerfile
-            container_binary: /app/arcade-rescue
+            container_binary: /app/build/arcade_rescue
             local_binary: dist/arcade-rescue
 
           - os: windows-latest
             dockerfile: Dockerfile.windows
-            container_binary: C:\app\arcade-rescue.exe
+            container_binary: C:\app\build\arcade_rescue.exe
             local_binary: dist/arcade-rescue.exe
 
     runs-on: ${{ matrix.os }}
