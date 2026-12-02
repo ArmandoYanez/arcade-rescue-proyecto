@@ -1,0 +1,59 @@
+# Sanitizers (investigacion de Armando)
+#
+# Compila el juego con AddressSanitizer (ASan) y UndefinedBehaviorSanitizer
+# (UBSan) y corre las pruebas y varias partidas headless.
+#   - ASan detecta accesos a memoria invalidos (leer fuera de un vector,
+#     usar memoria ya liberada, fugas de memoria).
+#   - UBSan detecta comportamiento indefinido (desbordar un int, restar a un
+#     size_t y que de un numero gigante, etc.).
+# Si alguno encuentra un error, el job termina en rojo.
+#
+# Va en un workflow aparte del CI principal para no tocar el ci.yaml de Nicho.
+# Solo corre en Linux porque la opcion ARCADE_RESCUE_SANITIZERS es para GCC/Clang.
+
+name: Sanitizers
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  asan-ubsan:
+    name: ASan + UBSan (ubuntu-latest)
+    runs-on: ubuntu-latest
+
+    env:
+      # Que el programa se detenga en el primer error y muestre donde paso.
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Sin raylib: los sanitizers revisan la logica del juego, no la ventana.
+      # Debug para que los reportes muestren archivo y linea.
+      - name: Configure (sanitizers ON)
+        run: >
+          cmake -S . -B build-san
+          -DCMAKE_BUILD_TYPE=Debug
+          -DARCADE_RESCUE_WITH_RAYLIB=OFF
+          -DARCADE_RESCUE_SANITIZERS=ON
+
+      - name: Build
+        run: cmake --build build-san
+
+      - name: Pruebas unitarias bajo sanitizers
+        run: ctest --test-dir build-san --output-on-failure
+
+      # Varias semillas para recorrer partidas distintas.
+      - name: Partidas headless bajo sanitizers
+        run: |
+          for seed in 1 7 42 99 2026; do
+            echo "--- semilla $seed"
+            ./build-san/arcade_rescue --headless --ticks 3000 --seed "$seed"
+          done

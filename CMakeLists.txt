@@ -65,8 +65,11 @@ else()
 endif()
 
 if(ARCADE_RESCUE_SANITIZERS AND NOT MSVC)
-  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
-  add_link_options(-fsanitize=address,undefined)
+  # -fno-sanitize-recover=all: si UBSan encuentra un error, el programa se
+  # detiene con codigo distinto de 0. Sin esto solo imprime un aviso y el
+  # job de CI saldria en verde aunque hubiera un error.
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined -fno-sanitize-recover=all)
 endif()
 
 # --- Nucleo: logica de juego sin dependencias graficas ----------------------
