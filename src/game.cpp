@@ -139,7 +139,11 @@ bool Game::isOccupied(Point point) const noexcept {
 }
 
 bool Game::collidesWithBody(Point next, bool growing) const noexcept {
-  const std::size_t checked = body_.size() - 2;
+  // Si la serpiente no esta comiendo, la cola se mueve en este mismo tick,
+  // asi que esa ultima celda queda libre y no cuenta como choque.
+  // Si esta comiendo, la cola no se mueve y todo el cuerpo cuenta.
+  // Antes se ignoraban siempre las dos ultimas celdas, aunque estuviera comiendo.
+  const std::size_t checked = growing ? body_.size() : body_.size() - 1;
   for (std::size_t index = 0; index < checked; ++index) {
     if (body_[index] == next) {
       return true;
