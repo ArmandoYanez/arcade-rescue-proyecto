@@ -33,10 +33,9 @@ jobs:
           - os: ubuntu-latest
             artifact_name: arcade-rescue-linux
             exe_ext: ""
-          # Descomentar cuando Ubuntu pase en verde:
-          # - os: windows-latest
-          #   artifact_name: arcade-rescue-windows
-          #   exe_ext: ".exe"
+          - os: windows-latest
+            artifact_name: arcade-rescue-windows
+            exe_ext: ".exe"
 
     steps:
       - name: Checkout
