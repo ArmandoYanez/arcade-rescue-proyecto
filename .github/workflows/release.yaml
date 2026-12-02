@@ -1,5 +1,4 @@
-#This YAML creates a Release of the Dockerfile for Windows and Linux
-name: Upload Release
+name: Build Release Binaries
 
 on:
   push:
@@ -9,68 +8,33 @@ on:
   #push:
     #tags:
       #- "v*"
-  
-permissions:
-  contents: read
 
 jobs:
-  Review-Dockerfiles:
-    name: Reviewing Dockerfiles with Lint
-    strategy:
-      matrix:
-        include:
-          - dockerfile: Dockerfile
-          - dockerfile: Dockerfile.windows
-
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Import Checkout
-        uses: actions/checkout@v4
-
-      - name: Call Lint
-        uses: hadolint/hadolint-action@v3.4.0
-        with:
-          dockerfile: ${{ matrix.dockerfile }}
-
-  Build-Artifacts:
-    name: Build Artifacts for Windows and Linux
-    needs: Review-Dockerfiles
+  build:
     strategy:
       matrix:
         include:
           - os: ubuntu-latest
-            dockerfile: Dockerfile
-
+            binary_name: arcade-rescue
           - os: windows-latest
-            dockerfile: Dockerfile.windows
-    
+            binary_name: arcade-rescue.exe
+
     runs-on: ${{ matrix.os }}
 
     steps:
-      - name: Download Repository
+      - name: Download code
         uses: actions/checkout@v4
 
-      - name: Start Docker Engine (Windows)
-        if: matrix.os == 'windows-latest'
-        shell: powershell
-        run: |
-          Start-Service docker
-          docker version
+      - name: Set up Environment
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
 
-      - name: Set up Docker Buildx
-        if: matrix.os == 'ubuntu-latest'
-        uses: docker/setup-buildx-action@v3
+      - name: Compile Binary
+        run: go build -o dist/${{ matrix.binary_name }} .
 
-      - name: Build Image
-        run: docker build -f ${{ matrix.dockerfile }} -t arcade-rescue:latest .
-
-      - name: Export Image
-        run: docker save arcade-rescue:latest -o arcade-rescue.tar
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
+      - name: Upload Binary to Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: arcade-rescue-${{ matrix.os }}
-          path: arcade-rescue.tar
-          if-no-files-found: error
+          path: dist/${{ matrix.binary_name }}
