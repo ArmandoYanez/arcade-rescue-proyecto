@@ -66,8 +66,13 @@ Si ASan o UBSan encuentran algo, el programa se detiene y el job sale en rojo.
 ## 5. ¿Qué evidencia demuestra que funciona? (URL, run, captura)
 
 - Workflow versionado: `.github/workflows/sanitizers.yml`
-- Pull request donde se agregó: _(pegar el enlace del PR `ci/sanitizers`)_
-- Run en verde con los sanitizers activos: _(pegar el enlace del run en la pestaña Actions)_
+- Pull request donde se agregó: [PR #13](https://github.com/ArmandoYanez/arcade-rescue-proyecto/pull/13)
+- Run en verde en `main` con los sanitizers activos (ctest + 5 partidas headless):
+  [run 46785721368](https://github.com/ArmandoYanez/arcade-rescue-proyecto/actions/runs/46785721368)
+- Run del mismo workflow **antes** de mergear los arreglos del juego: compilaba y las pruebas
+  pasaban sin errores de memoria, pero las partidas fallaban por el bug del marcador
+  (`INVARIANT VIOLATION: la puntuacion no coincide con las comidas`):
+  [run 46569954461](https://github.com/ArmandoYanez/arcade-rescue-proyecto/actions/runs/46569954461)
 - En el log del paso **Configure** se ve que la opción está activa, y en **Build** aparecen
   las banderas `-fsanitize=address,undefined`.
 
