@@ -129,7 +129,16 @@
 
   <section>
     <h2>¿Dónde se descarga?</h2>
-    <h3>Ejecutable (release v1.0.0)</h3>
+    <h3>Ejecutable</h3>
+    <p>Descárgalo desde <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/tag/v1.0.0">el release v1.0.0</a>. Los pasos están en <a href="#notas-release">Notas del release</a>.</p>
+    <h3>Imagen Docker</h3>
+    <p>La imagen está publicada en <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">GitHub Container Registry</a>. Como un contenedor no tiene pantalla, se corre en modo <code>--headless</code> (simula una partida sin abrir ventana):</p>
+<pre><code>docker pull ghcr.io/armandoyanez/arcade-rescue:v1.0.0
+docker run --rm ghcr.io/armandoyanez/arcade-rescue:v1.0.0 ./build/arcade_rescue --headless --ticks 300 --seed 7</code></pre>
+  </section>
+
+  <section id="notas-release">
+    <h2>Notas del release v1.0.0</h2>
     <p>El release trae el juego ya compilado por el pipeline de GitHub Actions, listo para Windows y Linux:</p>
     <ul>
       <li><code>arcade-rescue.exe</code>: para Windows (64 bits).</li>
@@ -157,10 +166,6 @@
 <pre><code>cd ~/Descargas
 chmod +x arcade-rescue
 ./arcade-rescue</code></pre>
-    <h3>Imagen Docker</h3>
-    <p>La imagen está publicada en <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">GitHub Container Registry</a>. Como un contenedor no tiene pantalla, se corre en modo <code>--headless</code> (simula una partida sin abrir ventana):</p>
-<pre><code>docker pull ghcr.io/armandoyanez/arcade-rescue:v1.0.0
-docker run --rm ghcr.io/armandoyanez/arcade-rescue:v1.0.0 ./build/arcade_rescue --headless --ticks 300 --seed 7</code></pre>
   </section>
 
   <section>
