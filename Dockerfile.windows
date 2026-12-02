@@ -2,11 +2,11 @@ FROM mcr.microsoft.com/windows/servercore:ltsc2022
 
 SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
 
-RUN Set-ExecutionPolicy Bypass -Scope Process -Force; `
-    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
-    iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1')); `
-    choco install -y mingw cmake --installargs 'ADD_CMAKE_TO_PATH=System'; `
-    Remove-Item -Recurse -Force C:\Users\ContainerAdministrator\AppData\Local\Temp\*
+# Install Chocolatey, MinGW (g++), and CMake
+RUN Set-ExecutionPolicy Bypass -Scope Process -Force; \
+    irm https://community.chocolatey.org/install.ps1 | iex; \
+    choco install -y mingw cmake --installargs 'ADD_CMAKE_TO_PATH=System'; \
+    Remove-Item -Recurse -Force $env:TEMP\*
 
 WORKDIR /app
 COPY . .
