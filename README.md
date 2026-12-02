@@ -28,7 +28,7 @@ CI, y al final se preparó la entrega.
 |---|---|
 | Armando Yáñez | [Bitácora de Armando](https://docs.google.com/document/d/1g8-CML0YzbDGHfxoHg5MQXcidDsojbGS3Z0eK0teSTY/edit?usp=sharing) |
 | Nicho | [QA, pruebas y CI](https://github.com/ArmandoYanez/arcade-rescue-proyecto/blob/docs/qa-ci/docs/qa-ci.md) |
-| Mia | [Bitácora de Mia](https://docs.google.com/document/d/1g8-CML0YzbDGHfxoHg5MQXcidDsojbGS3Z0eK0teSTY/edit?usp=sharing) |
+| Mia | [Documentación de Mia (Notion)](https://app.notion.com/p/Documentaci-n-de-Trabajo-realizado-ad2ff9d6f2b0826bb59401b0ef0f0412?source=copy_link) |
 
 Investigación (Sanitizers): [docs/investigacion.md](docs/investigacion.md)
 
