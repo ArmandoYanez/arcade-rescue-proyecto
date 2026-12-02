@@ -26,7 +26,7 @@ CI, y al final se preparó la entrega.
 
 | Integrante | Documentación |
 |---|---|
-| Armando Yáñez | [Bitácora de Armando](https://docs.google.com/document/d/1g8-) |
+| Armando Yáñez | [Bitácora de Armando](https://docs.google.com/document/d/1g8-CML0YzbDGHfxoHg5MQXcidDsojbGS3Z0eK0teSTY/edit?usp=sharing) |
 | Nicho | [QA, pruebas y CI](https://github.com/ArmandoYanez/arcade-rescue-proyecto/blob/docs/qa-ci/docs/qa-ci.md) |
 | Mia | [Bitácora de Mia](https://docs.google.com/document/d/1g8-CML0YzbDGHfxoHg5MQXcidDsojbGS3Z0eK0teSTY/edit?usp=sharing) |
 
