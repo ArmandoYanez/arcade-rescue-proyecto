@@ -1,0 +1,56 @@
+# Pages: publica la carpeta docs/ en GitHub Pages
+#
+# Cada vez que cambia algo en docs/ dentro de main, este workflow sube la
+# carpeta y GitHub la publica en:
+#   https://armandoyanez.github.io/arcade-rescue-proyecto/
+#
+# Usa las 3 acciones oficiales de Pages:
+#   1. configure-pages: prepara la configuracion de Pages.
+#   2. upload-pages-artifact: empaqueta la carpeta docs/.
+#   3. deploy-pages: publica el paquete.
+
+name: Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  # Para poder publicar a mano desde la pestana Actions.
+  workflow_dispatch:
+
+# Permisos minimos: leer el repo y publicar en Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si hay dos publicaciones al mismo tiempo, se queda solo la ultima.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Publicar docs/ en Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir la carpeta docs/
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v4

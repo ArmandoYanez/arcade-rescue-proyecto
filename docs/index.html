@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>ARCADE RESCUE · Snake retro</title>
+<meta name="description" content="ARCADE RESCUE: Snake retro en C++17 con raylib. Cómo se juega, cómo se compila y dónde se descarga.">
+<style>
+  /* Pagina del juego para GitHub Pages. Un solo archivo, sin dependencias. */
+  :root {
+    --bg: #08080f;
+    --panel: #12112a;
+    --ink: #eef0ff;
+    --muted: #b6b4d2;
+    --cyan: #00f0ff;
+    --green: #39ff14;
+    --magenta: #ff2e88;
+    --line: #2c2b4d;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  header { text-align: center; margin-bottom: 40px; }
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(2rem, 7vw, 3.4rem);
+    letter-spacing: 0.08em;
+    margin: 0;
+    color: var(--green);
+    text-shadow: 0 0 18px rgba(57, 255, 20, 0.35);
+  }
+  .sub { color: var(--muted); margin: 8px 0 24px; }
+  .version {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--cyan);
+  }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 24px; }
+  .btn {
+    font-family: var(--mono);
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    border: 2px solid var(--cyan);
+    color: var(--cyan);
+  }
+  .btn.principal { background: var(--green); border-color: var(--green); color: #05040c; font-weight: bold; }
+  .btn:hover, .btn:focus-visible { filter: brightness(1.2); outline: none; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  h2 { font-family: var(--mono); color: var(--cyan); margin: 0 0 12px; font-size: 1.25rem; }
+  h3 { margin: 16px 0 6px; font-size: 1rem; }
+  p { margin: 0 0 10px; }
+  a { color: var(--cyan); }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { white-space: nowrap; width: 1%; padding-right: 20px; }
+  kbd, code {
+    font-family: var(--mono);
+    background: #05040c;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.9em;
+  }
+  pre {
+    background: #05040c;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    margin: 0 0 12px;
+  }
+  pre code { border: 0; padding: 0; background: none; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 32px; }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>ARCADE RESCUE</h1>
+    <p class="sub">Snake retro en C++17 con raylib</p>
+    <span class="version">v1.0.0</span>
+    <div class="botones">
+      <a class="btn principal" href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/latest">Descargar</a>
+      <a class="btn" href="https://github.com/ArmandoYanez/arcade-rescue-proyecto">Repositorio</a>
+      <a class="btn" href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">Imagen Docker (GHCR)</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>¿Qué es?</h2>
+    <p>Es el clásico juego de la serpiente: te mueves por un tablero, comes comida y cada comida te hace más largo y suma 10 puntos. Pierdes si chocas con la pared o con tu propio cuerpo, y ganas al llegar a 20 comidas.</p>
+    <p>El juego lo heredamos roto: no compilaba en una máquina limpia y tenía varios bugs. Nuestro trabajo fue rescatarlo: arreglarlo, agregarle pruebas y un pipeline que lo compila, lo prueba y lo publica solo.</p>
+  </section>
+
+  <section>
+    <h2>¿Cómo se juega?</h2>
+    <table>
+      <tr><td><kbd>Espacio</kbd></td><td>Empezar la partida (y pausar o seguir)</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> o <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Mover la serpiente</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Pausa</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Reiniciar la partida</td></tr>
+      <tr><td><kbd>F1</kbd></td><td>Modo demo: el juego se juega solo</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Salir</td></tr>
+    </table>
+    <p style="margin-top:12px">La serpiente no se puede dar la vuelta de golpe (de derecha a izquierda, por ejemplo), porque chocaría con ella misma.</p>
+  </section>
+
+  <section>
+    <h2>¿Dónde se descarga?</h2>
+    <h3>Ejecutable</h3>
+    <p>En la página de <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/latest">Releases</a> están los archivos de la versión más nueva para Windows y Linux. Descarga el de tu sistema, descomprímelo y abre <code>arcade_rescue</code>.</p>
+    <h3>Imagen Docker</h3>
+    <p>La imagen está publicada en <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">GitHub Container Registry</a>. Como un contenedor no tiene pantalla, se corre en modo <code>--headless</code> (simula una partida sin abrir ventana):</p>
+<pre><code>docker pull ghcr.io/armandoyanez/arcade-rescue:v1.0.0
+docker run --rm ghcr.io/armandoyanez/arcade-rescue:v1.0.0 ./build/arcade_rescue --headless --ticks 300 --seed 7</code></pre>
+  </section>
+
+  <section>
+    <h2>¿Cómo se compila?</h2>
+    <p>Necesitas <strong>CMake 3.20 o más nuevo</strong>, un compilador con <strong>C++17</strong> y <strong>Git</strong>. La primera vez se descarga raylib sola, así que necesitas internet.</p>
+    <h3>Linux</h3>
+<pre><code>git clone https://github.com/ArmandoYanez/arcade-rescue-proyecto.git
+cd arcade-rescue-proyecto
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/arcade_rescue</code></pre>
+    <p>En Ubuntu primero instala las librerías de ventana: <code>sudo apt install build-essential cmake git libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev</code></p>
+    <h3>Windows (Visual Studio 2022)</h3>
+<pre><code>git clone https://github.com/ArmandoYanez/arcade-rescue-proyecto.git
+cd arcade-rescue-proyecto
+cmake -S . -B build
+cmake --build build --config Release
+.\build\Release\arcade_rescue.exe</code></pre>
+    <h3>Correr las pruebas</h3>
+<pre><code>ctest --test-dir build -C Release --output-on-failure</code></pre>
+    <h3>Opciones útiles</h3>
+    <ul>
+      <li><code>--version</code>: muestra la versión.</li>
+      <li><code>--headless --ticks 300 --seed 7</code>: simula una partida sin ventana (así la prueba el CI).</li>
+      <li><code>--console</code>: juega en la terminal.</li>
+      <li><code>--help</code>: muestra todas las opciones.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Enlaces</h2>
+    <ul>
+      <li><a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto">Repositorio en GitHub</a></li>
+      <li><a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/latest">Release más nuevo</a></li>
+      <li><a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">Paquete en GHCR</a></li>
+      <li><a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/actions">Pipeline (GitHub Actions)</a></li>
+      <li><a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/blob/main/docs/investigacion.md">Investigación: Sanitizers</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    Equipo: Armando, Nicho y Mia · Actividad ARCADE RESCUE: de build roto a release
+  </footer>
+
+</main>
+</body>
+</html>
