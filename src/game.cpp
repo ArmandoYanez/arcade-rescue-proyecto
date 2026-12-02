@@ -128,8 +128,10 @@ bool Game::placeFood(Point cell) noexcept {
 }
 
 bool Game::isInside(Point point) const noexcept {
-  return point.x >= 0 && point.y >= 0 && point.x <= config_.gridWidth &&
-         point.y <= config_.gridHeight;
+  // Las celdas validas van de 0 a ancho-1 y de 0 a alto-1. Con <= la
+  // serpiente podia salir una celda por la derecha y por abajo.
+  return point.x >= 0 && point.y >= 0 && point.x < config_.gridWidth &&
+         point.y < config_.gridHeight;
 }
 
 bool Game::isOccupied(Point point) const noexcept {
