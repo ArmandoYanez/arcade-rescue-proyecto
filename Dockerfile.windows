@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/windows/servercore:ltsc2022
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+RUN Set-ExecutionPolicy Bypass -Scope Process -Force; \
+    irm https://community.chocolatey.org/install.ps1 | iex; \
+    choco install -y mingw cmake git --installargs 'ADD_CMAKE_TO_PATH=System'; \
+    Get-ChildItem -Path $env:TEMP -Exclude chocolatey | Remove-Item -Recurse -Force
+
+WORKDIR /app
+COPY . .
+
+RUN cmake -B build -G '"MinGW Makefiles"' -DCMAKE_BUILD_TYPE=Release; \
+    cmake --build build --parallel
+
+CMD ["build\\arcade_rescue.exe"]
