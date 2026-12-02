@@ -70,6 +70,15 @@ bool Game::requestDirection(Direction direction) {
     return false;
   }
 
+  // Se compara con el ultimo giro aceptado (o con la direccion actual si no
+  // hay giros en cola). No se acepta repetir el mismo sentido ni darse la
+  // vuelta 180 grados, porque la cabeza chocaria contra su propio cuello.
+  // Antes no se revisaba nada, aunque el comentario de game.hpp lo prometia.
+  const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
+  if (direction == last || isOpposite(direction, last)) {
+    return false;
+  }
+
   pendingDirections_.push_back(direction);
   return true;
 }
