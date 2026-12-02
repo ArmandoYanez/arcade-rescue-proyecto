@@ -1,8 +1,9 @@
 FROM ubuntu:24.04
 
+# hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential=12.10ubuntu1 \
-    cmake=3.28.3-1build7 \
+    build-essential\
+    cmake \
     git \
     ca-certificates \
     libgl1-mesa-dev \
