@@ -14,8 +14,23 @@ permissions:
   contents: read
 
 jobs:
+  Review-Dockerfile:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Import Checkout
+        uses: actions/checkout@v4
+
+      - name: Call Lint
+        uses: hadolint/hadolint-action@v3.4.0
+        with:
+          dockerfile: Dockerfile
+          #ignore: DL3008, DL4006
+
   Build-Artifacts:
     name: Build Artifacts for Windows and Linux
+    needs: Review-Dockerfile
     strategy:
       matrix:
         include:
