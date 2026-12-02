@@ -1,132 +1,54 @@
-# ARCADE RESCUE — arcade-rescue-starter
+# ARCADE RESCUE
 
-> **Estado del proyecto: heredado.** El estudio anterior lo dejó a medias.
-> Compila "a veces", nadie sabe qué versión está publicada y no existe pipeline.
+Snake retro en C++17 con raylib. Lo heredamos roto y lo rescatamos: ahora compila,
+tiene pruebas y un pipeline que lo revisa y lo publica solo.
 
-Snake en C++17 con raylib. Este repositorio es el punto de partida de la
-actividad **ARCADE RESCUE: de build roto a release**. El objetivo no es reescribir
-el juego: es **rescatarlo** y convertirlo en un producto que se compile, se pruebe,
-se empaquete y se distribuya de forma automática.
+## Introducción
 
-Lee el documento de la actividad que te entregará el instructor antes de tocar
-código: ahí están el cronograma, los entregables y la rúbrica.
+Para este proyecto se buscó dividir el trabajo de forma equitativa, para que cada
+integrante tuviera sus propias responsabilidades y tareas independientes, sin tener
+que esperar a los demás.
 
----
+Como al principio no sabíamos bien por dónde empezar, nos apoyamos en una IA, en
+este caso Claude, para armar un plan y dividir el trabajo. Con esa guía separamos
+el proyecto en tres partes, una para cada uno:
 
-## 1. Qué hay en el repositorio
+- **Armando Yáñez:** configuró el repositorio al inicio y arregló el código para que
+  compilara y funcionara bien.
+- **Nicho:** hizo las pruebas y el CI, que revisa solo que el código no se rompa.
+- **Mia:** se encargó de la entrega: la versión 1.0.0 del juego y el README.
 
-```
-.
-├── CMakeLists.txt        # build del proyecto
-├── VERSION               # version del producto
-├── Dockerfile            # imagen de contenedor (heredada)
-├── assets/               # fuente pixel y icono
-├── include/arcade/       # cabeceras del nucleo y del frontend
-├── src/                  # logica del juego + frontends
-└── tests/                # arnes de pruebas y un par de pruebas iniciales
-```
+De esta forma se realizó el proyecto completo: primero se dejó el código
+funcionando, después se aseguró que se mantuviera funcionando con las pruebas y el
+CI, y al final se preparó la entrega.
 
-- `include/arcade/game.hpp` y `src/game.cpp`: reglas del juego (sin gráficos).
-- `src/frontend_raylib.cpp`: ventana, input y dibujo con raylib.
-- `src/frontend_console.cpp`: versión de terminal.
-- `src/app.cpp`: bucle de simulación, clock de ticks y modo `--headless`.
-- `src/main.cpp`: argumentos de línea de comandos.
+## Documentación del equipo
 
-El binario soporta `--headless`, que simula partidas sin abrir ventana. Sirve para
-CI y para contenedores sin GPU.
+| Integrante | Documentación |
+|---|---|
+| Armando Yáñez | [Bitácora de Armando](https://docs.google.com/document/d/1g8-CML0YzbDGHfxoHg5MQXcidDsojbGS3Z0eK0teSTY/edit?usp=sharing) |
+| Nicho | [QA, pruebas y CI](https://github.com/ArmandoYanez/arcade-rescue-proyecto/blob/docs/qa-ci/docs/qa-ci.md) |
+| Mia | [Documentación de Mia (Notion)](https://app.notion.com/p/Documentaci-n-de-Trabajo-realizado-ad2ff9d6f2b0826bb59401b0ef0f0412?source=copy_link) |
 
-## 2. Cómo empezar
+Investigación (Sanitizers): [docs/investigacion.md](docs/investigacion.md)
 
-Requisitos: CMake ≥ 3.20, compilador con C++17, Git. raylib se descarga sola
-durante la configuración (necesita conexión la primera vez).
+## Enlaces
 
-```bash
-# (comando heredado del README anterior)
-g++ -std=c++17 -O2 src/main.cpp -o arcade_rescue
-./arcade_rescue
-```
+- Página del juego: https://armandoyanez.github.io/arcade-rescue-proyecto/
+- Descargas: [Releases](https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/latest)
 
-Si ese comando no funciona, revisa cómo está definido el build en `CMakeLists.txt`.
-El proyecto está pensado para compilarse con CMake:
+## Cómo compilarlo
+
+Necesitas CMake 3.20 o más nuevo, un compilador con C++17 y Git.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-En Windows con Visual Studio:
-
-```powershell
-cmake -S . -B build
 cmake --build build --config Release
+ctest --test-dir build -C Release
 ```
 
-Ejecución:
-
-```bash
-./build/arcade_rescue            # ventana (raylib)
-./build/arcade_rescue --console  # terminal
-./build/arcade_rescue --headless --ticks 300 --seed 7
-```
-
-Controles: **WASD**/flechas, **ESPACIO** iniciar, **P** pausa, **R** reiniciar,
-**ESC** salir. Reglas: +10 puntos por comida, una celda de crecimiento por comida,
-victoria al alcanzar la meta de comidas, derrota al chocar con el borde o con el
-propio cuerpo.
-
-## 3. Docker
-
-```bash
-docker build -t arcade-rescue .
-docker run --rm arcade-rescue
-```
-
-El Dockerfile heredado no está pensado para CI ni para ejecutarse sin pantalla.
-Justifica técnicamente qué debe hacer el contenedor: compilar, probar y ejecutar
-un smoke test headless es una opción razonable; jugar con ventana dentro del
-contenedor no lo es.
-
-## 4. Pruebas
-
-Hay un arnés mínimo sin dependencias externas en `tests/` con dos pruebas de
-humo. **No está enganchado al build**: `ctest` no ejecuta nada todavía.
-
-El equipo debe:
-
-1. Enganchar la carpeta de pruebas al build.
-2. Escribir al menos **tres pruebas automatizadas** propias.
-3. Conseguir que al menos una de ellas **falle con el código heredado** y pase
-   tras la corrección.
-
-## 5. Informe de QA (heredado)
-
-Estos son los síntomas que reportaron los jugadores antes de que el estudio
-cerrara. No hay reproducción paso a paso ni stack traces: ese trabajo es tuyo.
-
-- "En una máquina limpia el build no termina."
-- "A veces la comida aparece donde ya está la serpiente."
-- "El marcador no cuadra con las comidas que llevo."
-- "La partida no termina cuando debería."
-- "Al ejecutar desde la carpeta de build, la fuente pixel no carga."
-- "`ctest` dice que no hay pruebas."
-
-## 6. Reglas de la actividad
-
-- No cambies las reglas del juego para que las pruebas pasen: corrige la causa.
-- Los workflows de GitHub Actions se construyen **desde cero**; no se entregan.
-- No subas secretos, tokens ni credenciales al repositorio.
-- No subas artefactos de build (`build/`, binarios, ZIPs).
-- Cada corrección debe tener un commit con un mensaje que explique el *porqué*.
-
-## 7. Entregables (resumen)
-
-Repositorio propio en GitHub con: juego funcional, lint y pruebas, workflows de
-CI con matrix Linux/Windows, artifacts descargables, release tagueada, imagen en
-GHCR, página en GitHub Pages y un documento de investigación sobre una
-herramienta que no se haya visto en clase.
-
-La rúbrica completa y el detalle de cada entregable están en el documento de la
-actividad.
+Controles: **flechas/WASD** mover, **Espacio** iniciar, **P** pausa, **R** reiniciar,
+**Esc** salir.
 
 ---
 
