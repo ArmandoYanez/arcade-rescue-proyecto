@@ -101,7 +101,9 @@ void Game::step() {
   }
 
   ++foodEaten_;
-  score_ = static_cast<int>(body_.size()) * config_.pointsPerFood;
+  // El puntaje depende solo de cuantas comidas lleva (10 por comida).
+  // Antes se usaba el largo de la serpiente, que ya empieza en 3.
+  score_ = foodEaten_ * config_.pointsPerFood;
 
   if (foodEaten_ >= 50) {
     finish(GameState::Victory);
