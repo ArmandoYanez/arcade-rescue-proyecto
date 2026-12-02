@@ -130,11 +130,42 @@
   <section>
     <h2>¿Dónde se descarga?</h2>
     <h3>Ejecutable</h3>
-    <p>En la página de <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/latest">Releases</a> están los archivos de la versión más nueva para Windows y Linux. Descarga el de tu sistema, descomprímelo y abre <code>arcade_rescue</code>.</p>
+    <p>Descárgalo desde <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/tag/v1.0.0">el release v1.0.0</a>. Los pasos están en <a href="#notas-release">Notas del release</a>.</p>
     <h3>Imagen Docker</h3>
     <p>La imagen está publicada en <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/pkgs/container/arcade-rescue">GitHub Container Registry</a>. Como un contenedor no tiene pantalla, se corre en modo <code>--headless</code> (simula una partida sin abrir ventana):</p>
 <pre><code>docker pull ghcr.io/armandoyanez/arcade-rescue:v1.0.0
 docker run --rm ghcr.io/armandoyanez/arcade-rescue:v1.0.0 ./build/arcade_rescue --headless --ticks 300 --seed 7</code></pre>
+  </section>
+
+  <section id="notas-release">
+    <h2>Notas del release v1.0.0</h2>
+    <p>El release trae el juego ya compilado por el pipeline de GitHub Actions, listo para Windows y Linux:</p>
+    <ul>
+      <li><code>arcade-rescue.exe</code>: para Windows (64 bits).</li>
+      <li><code>arcade-rescue</code>: para Linux (Ubuntu, x86_64).</li>
+    </ul>
+
+    <h3>1. Descargarlo</h3>
+    <ul>
+      <li>Entra a <a href="https://github.com/ArmandoYanez/arcade-rescue-proyecto/releases/tag/v1.0.0">la página del release v1.0.0</a>.</li>
+      <li>Baja hasta la sección <strong>Assets</strong>.</li>
+      <li>Da clic en el archivo de tu sistema para descargarlo.</li>
+    </ul>
+
+    <h3>2. Abrirlo en Windows</h3>
+    <ul>
+      <li>Abre la carpeta donde se descargó <code>arcade-rescue.exe</code> (por ejemplo, Descargas) y dale doble clic.</li>
+      <li>Si Windows muestra un aviso de seguridad (pasa porque el archivo no tiene firma comercial), da clic en <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>.</li>
+      <li>También lo puedes abrir desde PowerShell para ver los mensajes en la consola:</li>
+    </ul>
+<pre><code>cd ~\Downloads
+.\arcade-rescue.exe</code></pre>
+
+    <h3>3. Abrirlo en Linux</h3>
+    <p>Primero hay que darle permiso de ejecución:</p>
+<pre><code>cd ~/Descargas
+chmod +x arcade-rescue
+./arcade-rescue</code></pre>
   </section>
 
   <section>
