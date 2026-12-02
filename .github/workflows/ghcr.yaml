@@ -47,4 +47,4 @@ jobs:
         with:
           context: .
           push: true
-          tags: ghcr.io/arcade-rescue-studios/snake-game:${{ github.ref_name }}
+          tags: ghcr.io/armandoyanez/snake-game:${{ github.ref_name }}
