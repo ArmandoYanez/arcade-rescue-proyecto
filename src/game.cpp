@@ -101,9 +101,13 @@ void Game::step() {
   }
 
   ++foodEaten_;
-  score_ = static_cast<int>(body_.size()) * config_.pointsPerFood;
+  // El puntaje depende solo de cuantas comidas lleva (10 por comida).
+  // Antes se usaba el largo de la serpiente, que ya empieza en 3.
+  score_ = foodEaten_ * config_.pointsPerFood;
 
-  if (foodEaten_ >= 50) {
+  // Se gana al llegar a la meta de la configuracion (foodToWin).
+  // Antes estaba fijo en 50 y la partida no terminaba cuando debia.
+  if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
   }
@@ -145,9 +149,26 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
 }
 
 void Game::spawnFood() {
-  const int x = random_.nextInt(config_.gridWidth);
-  const int y = random_.nextInt(config_.gridHeight);
-  food_ = {x, y};
+  // La comida solo puede caer en una celda libre. Antes se elegia una
+  // celda al azar sin revisar si la serpiente ya estaba ahi.
+  std::vector<Point> freeCells;
+  for (int y = 0; y < config_.gridHeight; ++y) {
+    for (int x = 0; x < config_.gridWidth; ++x) {
+      const Point cell{x, y};
+      if (!isOccupied(cell)) {
+        freeCells.push_back(cell);
+      }
+    }
+  }
+
+  // Tablero lleno: no hay donde poner comida, se deja donde estaba.
+  if (freeCells.empty()) {
+    return;
+  }
+
+  // Se usa el mismo generador con semilla, asi la partida se puede repetir.
+  const int index = random_.nextInt(static_cast<int>(freeCells.size()));
+  food_ = freeCells[static_cast<std::size_t>(index)];
 }
 
 void Game::finish(GameState result) {
