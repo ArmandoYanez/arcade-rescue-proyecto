@@ -70,6 +70,15 @@ bool Game::requestDirection(Direction direction) {
     return false;
   }
 
+  // Se compara con el ultimo giro aceptado (o con la direccion actual si no
+  // hay giros en cola). No se acepta repetir el mismo sentido ni darse la
+  // vuelta 180 grados, porque la cabeza chocaria contra su propio cuello.
+  // Antes no se revisaba nada, aunque el comentario de game.hpp lo prometia.
+  const Direction last = pendingDirections_.empty() ? direction_ : pendingDirections_.back();
+  if (direction == last || isOpposite(direction, last)) {
+    return false;
+  }
+
   pendingDirections_.push_back(direction);
   return true;
 }
@@ -101,9 +110,13 @@ void Game::step() {
   }
 
   ++foodEaten_;
-  score_ = static_cast<int>(body_.size()) * config_.pointsPerFood;
+  // El puntaje depende solo de cuantas comidas lleva (10 por comida).
+  // Antes se usaba el largo de la serpiente, que ya empieza en 3.
+  score_ = foodEaten_ * config_.pointsPerFood;
 
-  if (foodEaten_ >= 50) {
+  // Se gana al llegar a la meta de la configuracion (foodToWin).
+  // Antes estaba fijo en 50 y la partida no terminaba cuando debia.
+  if (foodEaten_ >= config_.foodToWin) {
     finish(GameState::Victory);
     return;
   }
@@ -124,8 +137,10 @@ bool Game::placeFood(Point cell) noexcept {
 }
 
 bool Game::isInside(Point point) const noexcept {
-  return point.x >= 0 && point.y >= 0 && point.x <= config_.gridWidth &&
-         point.y <= config_.gridHeight;
+  // Las celdas validas van de 0 a ancho-1 y de 0 a alto-1. Con <= la
+  // serpiente podia salir una celda por la derecha y por abajo.
+  return point.x >= 0 && point.y >= 0 && point.x < config_.gridWidth &&
+         point.y < config_.gridHeight;
 }
 
 bool Game::isOccupied(Point point) const noexcept {
@@ -133,7 +148,11 @@ bool Game::isOccupied(Point point) const noexcept {
 }
 
 bool Game::collidesWithBody(Point next, bool growing) const noexcept {
-  const std::size_t checked = body_.size() - 2;
+  // Si la serpiente no esta comiendo, la cola se mueve en este mismo tick,
+  // asi que esa ultima celda queda libre y no cuenta como choque.
+  // Si esta comiendo, la cola no se mueve y todo el cuerpo cuenta.
+  // Antes se ignoraban siempre las dos ultimas celdas, aunque estuviera comiendo.
+  const std::size_t checked = growing ? body_.size() : body_.size() - 1;
   for (std::size_t index = 0; index < checked; ++index) {
     if (body_[index] == next) {
       return true;
@@ -143,9 +162,26 @@ bool Game::collidesWithBody(Point next, bool growing) const noexcept {
 }
 
 void Game::spawnFood() {
-  const int x = random_.nextInt(config_.gridWidth);
-  const int y = random_.nextInt(config_.gridHeight);
-  food_ = {x, y};
+  // La comida solo puede caer en una celda libre. Antes se elegia una
+  // celda al azar sin revisar si la serpiente ya estaba ahi.
+  std::vector<Point> freeCells;
+  for (int y = 0; y < config_.gridHeight; ++y) {
+    for (int x = 0; x < config_.gridWidth; ++x) {
+      const Point cell{x, y};
+      if (!isOccupied(cell)) {
+        freeCells.push_back(cell);
+      }
+    }
+  }
+
+  // Tablero lleno: no hay donde poner comida, se deja donde estaba.
+  if (freeCells.empty()) {
+    return;
+  }
+
+  // Se usa el mismo generador con semilla, asi la partida se puede repetir.
+  const int index = random_.nextInt(static_cast<int>(freeCells.size()));
+  food_ = freeCells[static_cast<std::size_t>(index)];
 }
 
 void Game::finish(GameState result) {
@@ -159,4 +195,4 @@ void Game::updateHighScore() {
   }
 }
 
-}  // namespace arcade
+} // namespace arcade
