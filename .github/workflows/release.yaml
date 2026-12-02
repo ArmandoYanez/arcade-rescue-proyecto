@@ -1,16 +1,13 @@
 name: Build Release Binaries
 
-on:
+#Solo ejecuta el Actions a la hora de pushear la etiqueta v*
+on: 
   push:
-    branches: [mia/artifacts]
-
-#on: 
-  #push:
-    #tags:
-      #- "v*"
+    tags:
+      - "v*"
 
 permissions:
-  contents: read
+  contents: write #Se cambiaron los permisos a write
 
 jobs:
   Review-Dockerfiles:
@@ -91,3 +88,28 @@ jobs:
           name: arcade-rescue-${{ matrix.os }}
           path: ${{ matrix.local_binary }}
           if-no-files-found: error
+
+  #Nuevo Job para crear el Release
+  Create-Release:
+    name: Publish GitHub Release
+    needs: Build-Artifacts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Verify Downloaded Binaries
+        run: ls -la release-files
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-files/arcade-rescue
+            release-files/arcade-rescue.exe
