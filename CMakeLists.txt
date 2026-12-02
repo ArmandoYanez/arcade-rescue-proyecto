@@ -9,14 +9,22 @@ cmake_minimum_required(VERSION 3.20)
 #   3. Solo consola / headless              -> -DARCADE_RESCUE_WITH_RAYLIB=OFF
 # ---------------------------------------------------------------------------
 
-project(ArcadeRescue VERSION 1.0.0 LANGUAGES CXX)
+# --- Version en un unico lugar: el fichero VERSION -------------------------
+# Se lee antes de project() para que el proyecto, el binario (--version) y
+# los paquetes usen siempre el mismo numero. Antes project() decia 1.0.0 a
+# mano mientras VERSION decia 0.1.0.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" ARCADE_RESCUE_VERSION_RAW)
+string(STRIP "${ARCADE_RESCUE_VERSION_RAW}" ARCADE_RESCUE_VERSION)
+
+project(ArcadeRescue VERSION ${ARCADE_RESCUE_VERSION} LANGUAGES CXX)
 
 option(ARCADE_RESCUE_WITH_RAYLIB "Compilar el frontend grafico con raylib" ON)
 option(ARCADE_RESCUE_FETCH_RAYLIB "Descargar raylib con FetchContent si no esta instalada" ON)
 option(ARCADE_RESCUE_WERROR "Tratar los warnings del compilador como errores" OFF)
 option(ARCADE_RESCUE_SANITIZERS "Activar AddressSanitizer/UBSan (GCC/Clang)" OFF)
 
-set(CMAKE_CXX_STANDARD 14)
+# C++17: el codigo usa std::filesystem y std::clamp, que no existen en C++14.
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -24,10 +32,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Tipo de build" FORCE)
 endif()
-
-# --- Version en un unico lugar: el fichero VERSION -------------------------
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" ARCADE_RESCUE_VERSION_RAW)
-string(STRIP "${ARCADE_RESCUE_VERSION_RAW}" ARCADE_RESCUE_VERSION)
 
 set(ARCADE_RESCUE_GIT_SHA "unknown")
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
@@ -61,8 +65,11 @@ else()
 endif()
 
 if(ARCADE_RESCUE_SANITIZERS AND NOT MSVC)
-  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
-  add_link_options(-fsanitize=address,undefined)
+  # -fno-sanitize-recover=all: si UBSan encuentra un error, el programa se
+  # detiene con codigo distinto de 0. Sin esto solo imprime un aviso y el
+  # job de CI saldria en verde aunque hubiera un error.
+  add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined -fno-sanitize-recover=all)
 endif()
 
 # --- Nucleo: logica de juego sin dependencias graficas ----------------------
@@ -120,6 +127,10 @@ target_compile_definitions(arcade_rescue PRIVATE
 if(ARCADE_RESCUE_RAYLIB_AVAILABLE)
   target_link_libraries(arcade_rescue PRIVATE raylib)
 endif()
+
+# --- Pruebas -----------------------------------------------------------------
+enable_testing()
+add_subdirectory(tests)
 
 # --- Instalacion / empaquetado ---------------------------------------------
 include(GNUInstallDirs)

@@ -24,7 +24,25 @@ bool isRegularFile(const fs::path& path) {
   return fs::is_regular_file(path, error);
 }
 
-}  // namespace
+// Lee una variable de entorno. En Windows se usa _dupenv_s porque
+// std::getenv genera un aviso del compilador (C4996).
+std::string readEnvironment(const char* name) {
+#if defined(_MSC_VER)
+  char* value = nullptr;
+  std::size_t length = 0;
+  if (_dupenv_s(&value, &length, name) != 0 || value == nullptr) {
+    return {};
+  }
+  std::string result(value);
+  std::free(value);
+  return result;
+#else
+  const char* value = std::getenv(name);
+  return value != nullptr ? std::string(value) : std::string{};
+#endif
+}
+
+} // namespace
 
 std::string executableDirectory() {
 #if defined(_WIN32)
@@ -50,7 +68,9 @@ std::string executableDirectory() {
   if (length <= 0) {
     return {};
   }
-  return fs::path(std::string(buffer.data(), static_cast<std::size_t>(length))).parent_path().string();
+  return fs::path(std::string(buffer.data(), static_cast<std::size_t>(length)))
+      .parent_path()
+      .string();
 #endif
 }
 
@@ -59,13 +79,42 @@ std::string findAsset(const std::string& relativePath, const std::string& explic
     return {};
   }
 
-  const fs::path candidate = explicitDirectory.empty()
-                                 ? fs::path("assets") / relativePath
-                                 : fs::path(explicitDirectory) / relativePath;
-  if (isRegularFile(candidate)) {
-    return candidate.string();
+  // Antes solo se buscaba en "assets/" desde la carpeta donde se abria la
+  // terminal, por eso la fuente no cargaba al ejecutar desde build/.
+  // Ahora se sigue el orden que promete assets.hpp: se prueba cada carpeta
+  // y se usa la primera donde exista el archivo.
+  std::vector<fs::path> folders;
+
+  // 1. Carpeta indicada con --assets
+  if (!explicitDirectory.empty()) {
+    folders.emplace_back(explicitDirectory);
+  }
+
+  // 2. Variable de entorno ARCADE_RESCUE_ASSETS
+  const std::string fromEnvironment = readEnvironment("ARCADE_RESCUE_ASSETS");
+  if (!fromEnvironment.empty()) {
+    folders.emplace_back(fromEnvironment);
+  }
+
+  // 3. Rutas relativas a la carpeta actual (repo, build/ o build/Release/)
+  folders.emplace_back("assets");
+  folders.emplace_back("../assets");
+  folders.emplace_back("../../assets");
+
+  // 4 y 5. Junto al ejecutable y en la carpeta de instalacion (cmake --install)
+  const std::string exeFolder = executableDirectory();
+  if (!exeFolder.empty()) {
+    folders.push_back(fs::path(exeFolder) / "assets");
+    folders.push_back(fs::path(exeFolder) / ".." / "share" / "arcade-rescue" / "assets");
+  }
+
+  for (const fs::path& folder : folders) {
+    const fs::path candidate = folder / relativePath;
+    if (isRegularFile(candidate)) {
+      return candidate.string();
+    }
   }
   return {};
 }
 
-}  // namespace arcade
+} // namespace arcade
